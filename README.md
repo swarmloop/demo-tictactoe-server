@@ -1,5 +1,7 @@
 # demo-tictactoe-server
 
+This game was built by [swarmloop](https://github.com/swarmloop/swarmloop), and every change is in the pull requests. The web client lives in [demo-tictactoe-web](https://github.com/swarmloop/demo-tictactoe-web).
+
 The NestJS server of the tic-tac-toe demo, written in TypeScript. Its layers and mechanisms are in `ARCHITECTURE.md`, its HTTP contract in `docs/protocol.md` and its rules for changes in `AGENTS.md`.
 
 ## Setup
