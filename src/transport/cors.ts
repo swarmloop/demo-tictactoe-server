@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { IoAdapter } from '@nestjs/platform-socket.io';
 import type { Server, ServerOptions } from 'socket.io';
 import type { Settings } from '../configuration/settings';
+import { SOCKET_PATH } from './api-path';
 
 class OriginIoAdapter extends IoAdapter {
   constructor(
@@ -15,6 +16,7 @@ class OriginIoAdapter extends IoAdapter {
   override createIOServer(port: number, options?: ServerOptions): Server {
     return super.createIOServer(port, {
       ...options,
+      path: SOCKET_PATH,
       cors: { origin: [this.origin] },
     }) as Server;
   }

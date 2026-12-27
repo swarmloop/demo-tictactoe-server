@@ -4,7 +4,7 @@ The HTTP and socket contract of the server. Change this file in the same change 
 
 ## HTTP
 
-### GET /health
+### GET /api/health
 
 Answers whether the server is running.
 
@@ -13,9 +13,9 @@ Answers whether the server is running.
 
 ### Authentication
 
-The game routes need `Authorization: Bearer <token>`, with the token from `POST /players`. A missing header, a header that is not `Bearer`, or an unknown token answers `401`.
+The game routes need `Authorization: Bearer <token>`, with the token from `POST /api/players`. A missing header, a header that is not `Bearer`, or an unknown token answers `401`.
 
-### POST /players
+### POST /api/players
 
 Creates a player. The token is returned only here and is stored only as a hash.
 
@@ -27,7 +27,7 @@ Creates a player. The token is returned only here and is stored only as a hash.
 
 Each game route answers with the public state: `{ "id", "x": { "id", "name" }, "o": { "id", "name" } | null, "board": ("X" | "O" | null)[9], "nextTurn": "X" | "O", "status": "waiting" | "active" | "finished" | "abandoned", "result": "win" | "draw" | null, "winner": "X" | "O" | null }`. It never holds a token.
 
-### POST /games
+### POST /api/games
 
 Creates a waiting game with the caller as X.
 
@@ -35,7 +35,7 @@ Creates a waiting game with the caller as X.
 - Response: `201` with the game state.
 - Errors: `401`.
 
-### POST /games/:id/join
+### POST /api/games/:id/join
 
 Seats the caller as O and makes the game active. The creator joining their own game gets the state unchanged.
 
@@ -43,19 +43,19 @@ Seats the caller as O and makes the game active. The creator joining their own g
 - Response: `200` with the game state.
 - Errors: `401`; `404` for an unknown game; `409` when the game is not waiting.
 
-### GET /games/:id
+### GET /api/games/:id
 
 - Request: header `Authorization: Bearer <token>`.
 - Response: `200` with the game state.
 - Errors: `401`; `404` for an unknown game.
 
-### GET /stats/players
+### GET /api/stats/players
 
 No token needed. Counts finished games only; abandoned, waiting and active games count in no number.
 
 - Response: `200` with `[{ "id", "name", "played", "wins", "losses", "draws" }]` for every player, ordered by wins descending, then name.
 
-### GET /stats/games
+### GET /api/stats/games
 
 No token needed. Lists finished and abandoned games, newest first.
 
@@ -65,11 +65,11 @@ No token needed. Lists finished and abandoned games, newest first.
 
 ## Socket
 
-A socket.io server on the same port as the HTTP server. Clients play a game in the room of that game.
+A socket.io server on the same port as the HTTP server, at the path `/api/socket.io`. Clients play a game in the room of that game.
 
 ### Connection
 
-- The handshake `auth` carries the player token: `{ "token": "<token from POST /players>" }`. The token is checked the same way as the HTTP bearer token. Never put it in the URL.
+- The handshake `auth` carries the player token: `{ "token": "<token from POST /api/players>" }`. The token is checked the same way as the HTTP bearer token. Never put it in the URL.
 - A missing or unknown token refuses the connection with `connect_error` and the message `Unauthorized`.
 - CORS: only the origin in `WEB_ORIGIN` is allowed.
 
@@ -81,8 +81,8 @@ A socket.io server on the same port as the HTTP server. Clients play a game in t
 
 ### Events from the server
 
-- `game:state`: the public state of the game, the same body as `GET /games/:id`. Sent to every socket in the room after each `game:join` and each valid `game:move`.
-- `game:over { "result": "win" | "draw", "winnerId": string | null }`: sent to the room after the `game:state` of the move that ends the game. `winnerId` is the id of the winner and `null` for a draw. The game is stored as finished, so `GET /stats/players` counts it.
+- `game:state`: the public state of the game, the same body as `GET /api/games/:id`. Sent to every socket in the room after each `game:join` and each valid `game:move`.
+- `game:over { "result": "win" | "draw", "winnerId": string | null }`: sent to the room after the `game:state` of the move that ends the game. `winnerId` is the id of the winner and `null` for a draw. The game is stored as finished, so `GET /api/stats/players` counts it.
 - `game:opponent-left`: sent to the room when a game is abandoned because a player has had no connection to it for longer than `LEAVE_GRACE_MS`. It is also sent for a finished game when a player has had no connection to it for that long.
 - `game:rematch-offered`: sent to the other player's sockets when one player asks for a rematch.
 - `game:rematch-started { "gameId": string }`: sent to the room when both players have asked. `gameId` is a new active game with the same two players and the seats swapped. Send `game:join` for it to get its state.
@@ -99,4 +99,4 @@ A socket.io server on the same port as the HTTP server. Clients play a game in t
 
 ### Leaving
 
-When the last socket of a seated player in a game closes, the server waits `LEAVE_GRACE_MS`. A `game:join` by that player in the time cancels the wait, and the player gets `game:state`. When the time runs out, a waiting or active game becomes abandoned with `finishedAt` set, `GET /stats/games` lists it as abandoned, a join over HTTP answers `409`, and the room gets `game:opponent-left`. A finished game stays finished and its stats do not change; the room gets `game:opponent-left`, a pending rematch request is dropped, and a later `game:rematch` on that game answers `game:error` with code `opponent-left`. A finished game whose rematch has started is not changed, and the room gets no notice for it; the game started by the rematch follows the rules above.
+When the last socket of a seated player in a game closes, the server waits `LEAVE_GRACE_MS`. A `game:join` by that player in the time cancels the wait, and the player gets `game:state`. When the time runs out, a waiting or active game becomes abandoned with `finishedAt` set, `GET /api/stats/games` lists it as abandoned, a join over HTTP answers `409`, and the room gets `game:opponent-left`. A finished game stays finished and its stats do not change; the room gets `game:opponent-left`, a pending rematch request is dropped, and a later `game:rematch` on that game answers `game:error` with code `opponent-left`. A finished game whose rematch has started is not changed, and the room gets no notice for it; the game started by the rematch follows the rules above.

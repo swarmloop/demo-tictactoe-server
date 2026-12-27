@@ -32,9 +32,9 @@ Today: all four settings are read; `PORT`, `WEB_ORIGIN` and `DATABASE_PATH` are 
 
 ### HTTP API
 
-One path: controllers live in `src/transport` and are registered in `HttpApiModule`. CORS is set only through `applyCors` in `src/transport/cors.ts`, which allows `WEB_ORIGIN` and no other origin. The contract is in `docs/protocol.md`.
+One path: controllers live in `src/transport` and are registered in `HttpApiModule`. Every route sits under the `/api` prefix, which is set only by `applyApiPrefix` in `src/transport/api-path.ts`, called in `src/main.ts` and `test/test-app.ts`. CORS is set only through `applyCors` in `src/transport/cors.ts`, which allows `WEB_ORIGIN` and no other origin. The contract is in `docs/protocol.md`.
 
-Today: `GET /health`, `POST /players`, `POST /games`, `POST /games/:id/join`, `GET /games/:id`, `GET /stats/players` and `GET /stats/games`. Game reads and writes go only through `GamesService`, and `move` is the one path for moves. Stats reads go only through `StatsService`.
+Today: `GET /api/health`, `POST /api/players`, `POST /api/games`, `POST /api/games/:id/join`, `GET /api/games/:id`, `GET /api/stats/players` and `GET /api/stats/games`. Game reads and writes go only through `GamesService`, and `move` is the one path for moves. Stats reads go only through `StatsService`.
 
 ### Persistence and migrations
 
@@ -44,9 +44,9 @@ Today: the `players` and `games` tables.
 
 ### Realtime gateway
 
-One path: `GameGateway` in `src/transport/realtime/game.gateway.ts`, registered in `RealtimeModule`, on the HTTP port. The handshake token is checked by `authenticateSocket` through `PlayersService.findByToken`. Every move goes only through `GamesService.move`, and leaving a game in any state (`GamesService.leave`), abandoning and rematch are `GamesService` operations. The leave grace is scheduled only through `Clock.schedule`, by `LeaveTimers`. The socket.io CORS origin is set only in `applyCors`. The contract is in `docs/protocol.md`.
+One path: `GameGateway` in `src/transport/realtime/game.gateway.ts`, registered in `RealtimeModule`, on the HTTP port. The socket.io path `/api/socket.io` comes from `SOCKET_PATH` in `src/transport/api-path.ts` and is set only where the socket server is created, in `OriginIoAdapter.createIOServer` in `src/transport/cors.ts`. The handshake token is checked by `authenticateSocket` through `PlayersService.findByToken`. Every move goes only through `GamesService.move`, and leaving a game in any state (`GamesService.leave`), abandoning and rematch are `GamesService` operations. The leave grace is scheduled only through `Clock.schedule`, by `LeaveTimers`. The socket.io CORS origin is set only in `applyCors`. The contract is in `docs/protocol.md`.
 
-Today: `game:join`, `game:move` and `game:rematch` from the client, and `game:state`, `game:over`, `game:error`, `game:opponent-left`, `game:rematch-offered` and `game:rematch-started` from the server. Rematch requests and departures from finished games are held in memory.
+Today: socket.io at `/api/socket.io`; `game:join`, `game:move` and `game:rematch` from the client, and `game:state`, `game:over`, `game:error`, `game:opponent-left`, `game:rematch-offered` and `game:rematch-started` from the server. Rematch requests and departures from finished games are held in memory.
 
 ### Game rules
 
@@ -58,4 +58,4 @@ Today: board, turn, move validation, win and draw.
 
 One path: the root `Dockerfile` builds the server with `npm run build` and runs `node dist/main.js` in production mode (`NODE_ENV=production`). The image sets only `NODE_ENV` and `DATABASE_PATH`, to `/data/tictactoe.sqlite`, which `databaseOptions` opens; the database lives in the volume folder `/data`. The server runs as the non-root user `node`. The image does not set `PORT`, `WEB_ORIGIN` or `LEAVE_GRACE_MS`; their defaults stay in `src/configuration/defaults.ts`. The CI job `image` in `.github/workflows/ci.yml` proves the Dockerfile.
 
-Today: the `Dockerfile` with the volume `/data` and the user `node`, proven by the CI job `image`, which builds it, checks `GET /health`, the non-root user and that data survives a restart on the volume.
+Today: the `Dockerfile` with the volume `/data` and the user `node`, proven by the CI job `image`, which builds it, checks `GET /api/health`, the non-root user and that data survives a restart on the volume.

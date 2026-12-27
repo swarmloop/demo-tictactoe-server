@@ -3,10 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module';
 import type { Settings } from './configuration/settings';
+import { applyApiPrefix } from './transport/api-path';
 import { applyCors } from './transport/cors';
 
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  applyApiPrefix(app);
   applyCors(app);
   const config = app.get<ConfigService, ConfigService<Settings, true>>(
     ConfigService,

@@ -4,7 +4,7 @@ import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { createTestApp } from './test-app';
 
-describe('POST /players', () => {
+describe('POST /api/players', () => {
   let app: INestApplication;
   let server: Server;
 
@@ -19,7 +19,7 @@ describe('POST /players', () => {
 
   it('creates a player with a trimmed name and a token', async () => {
     const response = await request(server)
-      .post('/players')
+      .post('/api/players')
       .send({ name: '  Ada  ' });
     const body = response.body as { id: string; name: string; token: string };
 
@@ -31,7 +31,7 @@ describe('POST /players', () => {
 
   it('stores only a 64-hex hash of the token', async () => {
     const response = await request(server)
-      .post('/players')
+      .post('/api/players')
       .send({ name: 'Grace' });
     const { id, token } = response.body as { id: string; token: string };
 
@@ -53,7 +53,7 @@ describe('POST /players', () => {
     ['21 characters', { name: 'a'.repeat(21) }],
     ['not a string', { name: 5 }],
   ])('answers 400 for a %s name', async (_label, body) => {
-    const response = await request(server).post('/players').send(body);
+    const response = await request(server).post('/api/players').send(body);
 
     expect(response.status).toBe(400);
   });

@@ -38,7 +38,7 @@ describe('games', () => {
   let eve: Player;
 
   const makePlayer = async (name: string): Promise<Player> => {
-    const response = await request(server).post('/players').send({ name });
+    const response = await request(server).post('/api/players').send({ name });
     return response.body as Player;
   };
   const auth = (player: Player): [string, string] => [
@@ -48,20 +48,20 @@ describe('games', () => {
   const createGame = async (player: Player): Promise<Game> =>
     (
       await request(server)
-        .post('/games')
+        .post('/api/games')
         .set(...auth(player))
     ).body as Game;
   const activeGame = async (): Promise<Game> => {
     const game = await createGame(ada);
     await request(server)
-      .post(`/games/${game.id}/join`)
+      .post(`/api/games/${game.id}/join`)
       .set(...auth(bob));
     return game;
   };
   const read = async (id: string): Promise<Game> =>
     (
       await request(server)
-        .get(`/games/${id}`)
+        .get(`/api/games/${id}`)
         .set(...auth(ada))
     ).body as Game;
   const play = async (game: Game, moves: [Player, number][]): Promise<void> => {
@@ -84,7 +84,7 @@ describe('games', () => {
 
   it('creates a waiting game with the caller as x', async () => {
     const response = await request(server)
-      .post('/games')
+      .post('/api/games')
       .set(...auth(ada));
     const game = response.body as Game;
 
@@ -103,7 +103,7 @@ describe('games', () => {
   it('joins a waiting game as o and makes it active', async () => {
     const created = await createGame(ada);
     const response = await request(server)
-      .post(`/games/${created.id}/join`)
+      .post(`/api/games/${created.id}/join`)
       .set(...auth(bob));
     const game = response.body as Game;
 
@@ -115,7 +115,7 @@ describe('games', () => {
   it('returns the state unchanged to the creator joining', async () => {
     const created = await createGame(ada);
     const response = await request(server)
-      .post(`/games/${created.id}/join`)
+      .post(`/api/games/${created.id}/join`)
       .set(...auth(ada));
 
     expect(response.status).toBe(200);
@@ -125,7 +125,7 @@ describe('games', () => {
   it('answers 409 when joining a game that is not waiting', async () => {
     const game = await activeGame();
     const response = await request(server)
-      .post(`/games/${game.id}/join`)
+      .post(`/api/games/${game.id}/join`)
       .set(...auth(eve));
 
     expect(response.status).toBe(409);
@@ -133,7 +133,7 @@ describe('games', () => {
 
   it('answers 404 when joining an unknown game', async () => {
     const response = await request(server)
-      .post('/games/unknown/join')
+      .post('/api/games/unknown/join')
       .set(...auth(bob));
 
     expect(response.status).toBe(404);
@@ -142,7 +142,7 @@ describe('games', () => {
   it('reads the public state without any token', async () => {
     const created = await createGame(ada);
     const response = await request(server)
-      .get(`/games/${created.id}`)
+      .get(`/api/games/${created.id}`)
       .set(...auth(bob));
 
     expect(response.status).toBe(200);
@@ -152,7 +152,7 @@ describe('games', () => {
 
   it('answers 404 when reading an unknown game', async () => {
     const response = await request(server)
-      .get('/games/unknown')
+      .get('/api/games/unknown')
       .set(...auth(ada));
 
     expect(response.status).toBe(404);
@@ -160,9 +160,9 @@ describe('games', () => {
 
   describe('authentication', () => {
     const routes: [string, string][] = [
-      ['post', '/games'],
-      ['post', '/games/some-id/join'],
-      ['get', '/games/some-id'],
+      ['post', '/api/games'],
+      ['post', '/api/games/some-id/join'],
+      ['get', '/api/games/some-id'],
     ];
     const headers: [string, Record<string, string>][] = [
       ['a missing header', {}],
@@ -272,7 +272,7 @@ describe('games', () => {
         finishedAt: FINISHED_AT,
       });
       const join = await request(server)
-        .post(`/games/${game.id}/join`)
+        .post(`/api/games/${game.id}/join`)
         .set(...auth(eve));
       expect(join.status).toBe(409);
     });
@@ -283,7 +283,7 @@ describe('games', () => {
       await app.get(GamesService).abandon(game.id);
 
       const join = await request(server)
-        .post(`/games/${game.id}/join`)
+        .post(`/api/games/${game.id}/join`)
         .set(...auth(bob));
       expect(join.status).toBe(409);
     });

@@ -16,11 +16,11 @@ The NestJS server of the tic-tac-toe demo, written in TypeScript. Its layers and
 npm run start:dev
 ```
 
-The server listens on port 3001. Check it with `curl http://localhost:3001/health`, which answers `{"status":"ok"}`.
+The server listens on port 3001. Check it with `curl http://localhost:3001/api/health`, which answers `{"status":"ok"}`.
 
-Routes: `POST /players` (returns a token), then with `Authorization: Bearer <token>` `POST /games`, `POST /games/:id/join` and `GET /games/:id`. `GET /stats/players` and `GET /stats/games?limit=` need no token. See `docs/protocol.md`.
+Routes: `POST /api/players` (returns a token), then with `Authorization: Bearer <token>` `POST /api/games`, `POST /api/games/:id/join` and `GET /api/games/:id`. `GET /api/stats/players` and `GET /api/stats/games?limit=` need no token. See `docs/protocol.md`.
 
-Play is real time over socket.io on the same port: connect with the token in the handshake `auth`, then `game:join`, `game:move` and `game:rematch`. The events are in `docs/protocol.md`.
+Play is real time over socket.io on the same port, at the path `/api/socket.io`: connect with the token in the handshake `auth`, then `game:join`, `game:move` and `game:rematch`. The events are in `docs/protocol.md`.
 
 ## Checks
 

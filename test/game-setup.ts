@@ -24,7 +24,9 @@ export async function createPlayer(
   app: INestApplication,
   name: string,
 ): Promise<TestPlayer> {
-  const response = await request(serverOf(app)).post('/players').send({ name });
+  const response = await request(serverOf(app))
+    .post('/api/players')
+    .send({ name });
   return response.body as TestPlayer;
 }
 
@@ -33,7 +35,7 @@ export async function createGame(
   player: TestPlayer,
 ): Promise<string> {
   const response = await request(serverOf(app))
-    .post('/games')
+    .post('/api/games')
     .set('Authorization', `Bearer ${player.token}`);
   return (response.body as { id: string }).id;
 }
@@ -46,7 +48,7 @@ export async function startPair(
   const bob = await createPlayer(app, 'Bob');
   const gameId = await createGame(app, ada);
   await request(serverOf(app))
-    .post(`/games/${gameId}/join`)
+    .post(`/api/games/${gameId}/join`)
     .set('Authorization', `Bearer ${bob.token}`);
   const adaSocket = await connect(url, ada.token);
   const bobSocket = await connect(url, bob.token);
