@@ -50,8 +50,13 @@ export async function listen(app: INestApplication): Promise<string> {
   return `http://127.0.0.1:${String(port)}`;
 }
 
-export function connect(url: string, token?: string): Promise<TestSocket> {
+export function connect(
+  url: string,
+  token?: string,
+  path = '/api/socket.io',
+): Promise<TestSocket> {
   const socket = io(url, {
+    path,
     auth: token === undefined ? {} : { token },
     transports: ['websocket'],
     reconnection: false,

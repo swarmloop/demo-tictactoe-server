@@ -47,7 +47,7 @@ describe('realtime rematch', () => {
     expect(forBob).toEqual(forAda);
     expect(gameId).not.toBe(pair.gameId);
     const response = await request(serverOf(app))
-      .get(`/games/${gameId}`)
+      .get(`/api/games/${gameId}`)
       .set('Authorization', `Bearer ${pair.ada.token}`);
     expect(response.body).toMatchObject({
       x: { id: pair.bob.id },
@@ -57,7 +57,7 @@ describe('realtime rematch', () => {
   });
 
   const gameCount = async (): Promise<number> => {
-    const response = await request(serverOf(app)).get('/stats/games');
+    const response = await request(serverOf(app)).get('/api/stats/games');
     return (response.body as unknown[]).length;
   };
   const bobLeaves = async (): Promise<void> => {

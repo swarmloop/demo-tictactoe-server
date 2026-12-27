@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 const PORT = process.env.PORT ?? '3001';
 const POLL_INTERVAL_MS = 250;
 const TIMEOUT_MS = 15_000;
-const url = `http://127.0.0.1:${PORT}/health`;
+const url = `http://127.0.0.1:${PORT}/api/health`;
 
 const server = spawn(process.execPath, ['dist/main.js'], {
   env: { ...process.env, PORT },

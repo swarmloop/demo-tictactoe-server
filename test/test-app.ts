@@ -5,6 +5,7 @@ import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { Clock } from '../src/application/clock';
 import { AppModule } from '../src/app.module';
+import { applyApiPrefix } from '../src/transport/api-path';
 import { applyCors } from '../src/transport/cors';
 
 export async function createTestApp(options?: {
@@ -18,6 +19,7 @@ export async function createTestApp(options?: {
   }
   const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication();
+  applyApiPrefix(app);
   applyCors(app);
   await app.init();
   return app;

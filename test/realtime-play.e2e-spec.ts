@@ -29,7 +29,7 @@ describe('realtime play', () => {
   let pair: Pair;
 
   const stats = async (id: string): Promise<PlayerStats | undefined> => {
-    const response = await request(serverOf(app)).get('/stats/players');
+    const response = await request(serverOf(app)).get('/api/stats/players');
     return (response.body as PlayerStats[]).find((entry) => entry.id === id);
   };
 
@@ -63,7 +63,7 @@ describe('realtime play', () => {
     });
 
     it('serves HTTP and sockets on the same port', async () => {
-      const response = await request(url).get('/health');
+      const response = await request(url).get('/api/health');
 
       expect(response.status).toBe(200);
       expect(pair.adaSocket.socket.connected).toBe(true);
@@ -73,7 +73,7 @@ describe('realtime play', () => {
       const origin = readSettings(process.env).webOrigin;
       const handshake = (from: string) =>
         request(url)
-          .get('/socket.io/?EIO=4&transport=polling')
+          .get('/api/socket.io/?EIO=4&transport=polling')
           .set('Origin', from);
 
       expect((await handshake(origin)).headers).toMatchObject({

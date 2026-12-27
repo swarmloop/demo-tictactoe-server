@@ -14,3 +14,4 @@
 - A game becomes abandoned when a seated player has no connection to it for longer than `LEAVE_GRACE_MS`; a player who reconnects in time keeps it.
 - The stayer of a finished game gets `game:opponent-left` when the other player leaves, and `game:rematch` on that game then answers `game:error` with code `opponent-left`.
 - Apache-2.0 license; a production Docker image that runs the server as the non-root user `node` with the database in the volume `/data`; and CI job `image` that proves the image.
+- Every HTTP route and socket.io moved under `/api` (`/api/health`, `/api/players`, `/api/games`, `/api/stats/...` and `/api/socket.io`); the old paths answer 404 or refuse the connection.

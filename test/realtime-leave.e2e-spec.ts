@@ -25,12 +25,12 @@ describe('realtime leaving', () => {
   let graceMs: number;
 
   const listed = async (id: string): Promise<GameSummary | undefined> => {
-    const response = await request(serverOf(app)).get('/stats/games');
+    const response = await request(serverOf(app)).get('/api/stats/games');
     return (response.body as GameSummary[]).find((game) => game.id === id);
   };
   const statusOf = async (id: string, token: string): Promise<string> => {
     const response = await request(serverOf(app))
-      .get(`/games/${id}`)
+      .get(`/api/games/${id}`)
       .set('Authorization', `Bearer ${token}`);
     return (response.body as { status: string }).status;
   };
@@ -105,7 +105,7 @@ describe('realtime leaving', () => {
     await clock.advance(graceMs + 1);
 
     const response = await request(serverOf(app))
-      .post(`/games/${gameId}/join`)
+      .post(`/api/games/${gameId}/join`)
       .set('Authorization', `Bearer ${bob.token}`);
 
     expect(response.status).toBe(409);
@@ -120,9 +120,9 @@ describe('realtime leaving', () => {
       pair.bobSocket.next('game:over'),
     ]);
     const bodiesOf = async (): Promise<unknown[]> => {
-      const stats = await request(serverOf(app)).get('/stats/players');
+      const stats = await request(serverOf(app)).get('/api/stats/players');
       const game = await request(serverOf(app))
-        .get(`/games/${pair.gameId}`)
+        .get(`/api/games/${pair.gameId}`)
         .set('Authorization', `Bearer ${pair.ada.token}`);
       return [stats.body as unknown, game.body as unknown];
     };

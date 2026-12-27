@@ -44,7 +44,7 @@ describe('stats', () => {
   let games: GamesService;
 
   const makePlayer = async (name: string): Promise<Player> =>
-    (await request(server).post('/players').send({ name })).body as Player;
+    (await request(server).post('/api/players').send({ name })).body as Player;
 
   const seat = async (x: Player, o: Player): Promise<string> => {
     const game = await games.create(x);
@@ -99,7 +99,9 @@ describe('stats', () => {
     });
 
     it('counts finished games only, for every player, with no token', async () => {
-      const response = await request(server).get('/stats/players').expect(200);
+      const response = await request(server)
+        .get('/api/stats/players')
+        .expect(200);
 
       expect(response.body).toEqual([
         { id: bea.id, name: 'bea', played: 3, wins: 1, losses: 1, draws: 1 },
@@ -110,7 +112,9 @@ describe('stats', () => {
     });
 
     it('lists finished and abandoned games newest first', async () => {
-      const response = await request(server).get('/stats/games').expect(200);
+      const response = await request(server)
+        .get('/api/stats/games')
+        .expect(200);
       const list = response.body as GameSummary[];
 
       expect(list.map((game) => game.status)).toEqual([
@@ -150,15 +154,19 @@ describe('stats', () => {
     });
 
     it('limits the list to 20 by default', async () => {
-      const response = await request(server).get('/stats/games').expect(200);
+      const response = await request(server)
+        .get('/api/stats/games')
+        .expect(200);
 
       expect(response.body).toHaveLength(20);
     });
 
     it('accepts limits from 1 to 100', async () => {
-      const one = await request(server).get('/stats/games?limit=1').expect(200);
+      const one = await request(server)
+        .get('/api/stats/games?limit=1')
+        .expect(200);
       const hundred = await request(server)
-        .get('/stats/games?limit=100')
+        .get('/api/stats/games?limit=100')
         .expect(200);
 
       expect(one.body).toHaveLength(1);
@@ -168,7 +176,9 @@ describe('stats', () => {
     it.each(['0', '101', '1.5', 'abc'])(
       'answers 400 for limit=%s',
       async (limit) => {
-        await request(server).get(`/stats/games?limit=${limit}`).expect(400);
+        await request(server)
+          .get(`/api/stats/games?limit=${limit}`)
+          .expect(400);
       },
     );
   });
