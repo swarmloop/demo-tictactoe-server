@@ -27,3 +27,33 @@ jobs:
         run: npm run build
       - name: Smoke
         run: npm run smoke
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image
+        run: docker build -t server .
+      - name: Run the container
+        run: |
+          start() {
+            docker run -d --name server -p 3001:3001 -v data:/data server
+            for attempt in $(seq 30); do
+              if [ "$(curl -fs http://localhost:3001/health)" = '{"status":"ok"}' ]; then
+                return 0
+              fi
+              sleep 1
+            done
+            return 1
+          }
+          start
+          uid=$(docker exec server awk '/^Uid:/{print $2}' /proc/1/status)
+          [ -n "$uid" ]
+          [ "$uid" != 0 ]
+          curl -fsS -H 'Content-Type: application/json' -d '{"name":"volume-check"}' http://localhost:3001/players > /dev/null
+          docker rm -f server
+          start
+          curl -fsS http://localhost:3001/stats/players | grep -F '"name":"volume-check"'
+      - name: Container logs
+        if: failure()
+        run: docker logs server

@@ -13,3 +13,4 @@
 - Real-time play over socket.io on the HTTP port: `game:join`, `game:move` and `game:rematch`, answered with `game:state`, `game:over`, `game:error`, `game:opponent-left`, `game:rematch-offered` and `game:rematch-started`.
 - A game becomes abandoned when a seated player has no connection to it for longer than `LEAVE_GRACE_MS`; a player who reconnects in time keeps it.
 - The stayer of a finished game gets `game:opponent-left` when the other player leaves, and `game:rematch` on that game then answers `game:error` with code `opponent-left`.
+- Apache-2.0 license; a production Docker image that runs the server as the non-root user `node` with the database in the volume `/data`; and CI job `image` that proves the image.
