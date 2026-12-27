@@ -60,6 +60,6 @@ CI job `checks` (`.github/workflows/ci.yml`) runs these commands, in this order,
 5. `npm run check:structure`: folder and file shape
 6. `npm test`: Jest, in random order
 7. `npm run build`
-8. `npm run smoke`: starts the built server and checks `GET /health`
+8. `npm run smoke`: starts the built server and checks `GET /api/health`
 
 The CI job `image` (`.github/workflows/ci.yml`) builds the Dockerfile and runs the container. It runs only in CI, because swarmloop's checks run without Docker.

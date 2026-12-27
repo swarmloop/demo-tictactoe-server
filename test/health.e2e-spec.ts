@@ -3,7 +3,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { createTestApp } from './test-app';
 
-describe('GET /health', () => {
+describe('GET /api/health', () => {
   let app: INestApplication;
   let server: Server;
 
@@ -17,7 +17,7 @@ describe('GET /health', () => {
   });
 
   it('answers 200 with status ok', async () => {
-    const response = await request(server).get('/health');
+    const response = await request(server).get('/api/health');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: 'ok' });
@@ -25,7 +25,7 @@ describe('GET /health', () => {
 
   it('allows the web origin through CORS', async () => {
     const response = await request(server)
-      .get('/health')
+      .get('/api/health')
       .set('Origin', 'http://localhost:3000');
 
     expect(response.get('Access-Control-Allow-Origin')).toBe(
@@ -35,7 +35,7 @@ describe('GET /health', () => {
 
   it('does not allow another origin through CORS', async () => {
     const response = await request(server)
-      .get('/health')
+      .get('/api/health')
       .set('Origin', 'http://evil.example');
 
     expect(response.get('Access-Control-Allow-Origin')).toBeUndefined();
