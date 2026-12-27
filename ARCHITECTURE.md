@@ -53,3 +53,9 @@ Today: `game:join`, `game:move` and `game:rematch` from the client, and `game:st
 One path: pure functions in `src/domain`. `applyMove` in `src/domain/move.ts` and `findOutcome` in `src/domain/outcome.ts` decide every move, win and draw.
 
 Today: board, turn, move validation, win and draw.
+
+### Container image
+
+One path: the root `Dockerfile` builds the server with `npm run build` and runs `node dist/main.js` in production mode (`NODE_ENV=production`). The image sets only `NODE_ENV` and `DATABASE_PATH`, to `/data/tictactoe.sqlite`, which `databaseOptions` opens; the database lives in the volume folder `/data`. The server runs as the non-root user `node`. The image does not set `PORT`, `WEB_ORIGIN` or `LEAVE_GRACE_MS`; their defaults stay in `src/configuration/defaults.ts`. The CI job `image` in `.github/workflows/ci.yml` proves the Dockerfile.
+
+Today: the `Dockerfile` with the volume `/data` and the user `node`, proven by the CI job `image`, which builds it, checks `GET /health`, the non-root user and that data survives a restart on the volume.
